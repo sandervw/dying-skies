@@ -37,6 +37,7 @@ jobs:
           ssh $SSH_OPTS $BOX 'set -euo pipefail
             cd /code/skies/frontend
             npm ci
-            VITE_API_BASE_URL=https://api.dyingskies.com npm run build
+            api_base_url=https://api.dyingskies.com
+            VITE_API_BASE_URL=$api_base_url npm run build
             set -a; . /etc/skies/.env; set +a
-            npm run deploy'
+            npm run deploy -- --var API_BASE_URL:$api_base_url'

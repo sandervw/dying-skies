@@ -1,8 +1,12 @@
 {
   "name": "dying-skies-web",
+  "main": "./worker.ts",
   "compatibility_date": "2026-08-26",
   "assets": {
     "directory": "./dist/",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Pages get security headers; fingerprinted assets skip the Worker.
+    "run_worker_first": ["/*", "!/assets/*"]
   }
 }
