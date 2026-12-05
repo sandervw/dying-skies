@@ -19,7 +19,6 @@ Current state and next work. Rewrite when stale; never log history.
 
 1. React stays at 19.2 (#12, #20 open): 19.3 fails UC-05 and UC-07.
 2. DNSSEC is on and `pending` until Cloudflare Registrar publishes the DS record. Confirm it reads `active`.
-3. Failure alerts cannot send: `dyingskies.com` has no Email Sending domain. The zone has DMARC `p=reject` and SPF `-all`, so onboarding must add DKIM.
 
 ## CEO preferences
 
