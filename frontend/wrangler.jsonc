@@ -5,7 +5,8 @@
   "assets": {
     "directory": "./dist/",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    // Unmatched paths reach the Worker, which serves the app shell.
+    "not_found_handling": "none",
     // Pages get security headers; fingerprinted assets skip the Worker.
     "run_worker_first": ["/*", "!/assets/*"]
   }

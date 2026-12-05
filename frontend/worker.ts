@@ -1,7 +1,7 @@
 // Serves the built app with security headers on every page.
 
 interface Environment {
-  ASSETS: { fetch: (request: Request) => Promise<Response> };
+  ASSETS: { fetch: (input: Request | string) => Promise<Response> };
   API_BASE_URL: string;
 }
 
@@ -32,9 +32,15 @@ const buildContentSecurityPolicy = (nonce: string, apiBaseUrl: string): string =
 export default {
   /** Serve the asset, then add the security headers. */
   async fetch(request: Request, environment: Environment): Promise<Response> {
+    if (!environment.API_BASE_URL) {
+      throw new Error("API_BASE_URL is unset; deploy with --var API_BASE_URL:<origin>");
+    }
     const asset = await environment.ASSETS.fetch(request);
+    // Paths with no file get the app shell, like any single-page app.
+    const page =
+      asset.status === 404 ? await environment.ASSETS.fetch(new URL("/", request.url).href) : asset;
     // Asset responses have immutable headers; copy before editing.
-    const response = new Response(asset.body, asset);
+    const response = new Response(page.body, page);
     const policy = buildContentSecurityPolicy(createNonce(), environment.API_BASE_URL);
     response.headers.set("Content-Security-Policy", policy);
     response.headers.set("X-Frame-Options", "DENY");
