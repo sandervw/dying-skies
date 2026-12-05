@@ -8,11 +8,11 @@ Every push to `main` deploys the pieces it touched. Three path-filtered workflow
 
 All three SSH to the box as `skies`, `git reset --hard origin/main` the shared `/code/skies` checkout, then do the piece's work. `wrangler` runs on the box, reading `CLOUDFLARE_API_TOKEN` from `/etc/skies/.env`.
 
-- `frontend.yml` (`frontend/**`): `npm ci`, Vite build with `VITE_API_BASE_URL=https://api.dyingskies.com`, `wrangler deploy`.
+- `frontend.yml` (`frontend/**`): `npm ci`, Vite build with `VITE_API_BASE_URL`, `wrangler deploy --var API_BASE_URL`, both set to `https://api.dyingskies.com`.
 - `backend.yml` (`backend/**`): `uv pip install` into the existing venv, restart `skies-api.service`.
 - `analytics.yml` (`analytics/**`): `dbt deps` and `dbt parse`, restart `dagster-daemon` and `dagster-webserver`, then build and deploy the Observable site.
 
-All three share the `box-deploy` concurrency group, so only one runs on the box at a time. With `queue: max`, up to 100 runs wait their turn and none is cancelled.
+All three share the `box-deploy` concurrency group, so only one runs on the box at a time. With `queue: max`, up to 100 runs wait their turn.
 
 ## Setup (one time)
 
