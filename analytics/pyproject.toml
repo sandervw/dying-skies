@@ -7,7 +7,7 @@ dependencies = [
     "dagster-dbt>=0.29.30",
     "dagster-postgres>=0.29.30",
     "dagster-webserver>=1.13.30",
-    "dbt-core>=1.12.7,<1.13",
+    "dbt-core>=1.12.8,<1.13",
     "dbt-postgres>=1.9,<1.12",
 ]
 
