@@ -62,3 +62,41 @@ jobs:
       - name: Backend tests
         working-directory: backend
         run: python -m pytest
+
+  # The black-box suite, split so each runner meets its 90-second limit.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    env:
+      VITE_API_BASE_URL: http://localhost:8000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix frontend ci
+          npx playwright install --with-deps --only-shell chromium
+
+      # Started here so the build stays outside the suite's time limit.
+      - name: Start the API
+        working-directory: backend
+        run: |
+          {
+            echo "DATABASE_URL=postgresql://postgres:postgres@db:5432/dying_skies"
+            echo "SEED_HMAC_SECRET=$(openssl rand -hex 32)"
+            echo "FRONTEND_ORIGIN=http://localhost:5173"
+            echo "COOKIE_SECURE=false"
+          } > .env
+          docker compose up --build --detach --wait
+
+      - name: Black-box suite
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}

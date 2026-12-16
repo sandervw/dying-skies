@@ -11,7 +11,7 @@ Current state and next work. Rewrite when stale; never log history.
 
 - **Production** (`dyingskies.com`) runs `main`: falling from sky to sky, accounts, saving, the Gallery, destroying, the Counter, music, and the analytics site at `/analytics/`.
 - **Hosting:** the frontend and the analytics site are Cloudflare Workers assets; `frontend/worker.ts` adds the security headers to frontend pages. The API, Postgres, and Dagster run on one OVH VPS, reached as `api.dyingskies.com` through a Cloudflare Tunnel.
-- **Checks:** `main` requires the `checks` job. The black-box suite, one Playwright test per use case, runs locally with `npm run test:e2e` at desktop and phone widths; CI does not run it.
+- **Checks:** `main` requires the `checks` job. The black-box suite, one Playwright test per use case, runs at desktop and phone widths: locally with `npm run test:e2e`, and in CI as the `e2e` job, split across six runners with `--shard`. A run stops after 90 seconds.
 - **Schema changes** run as idempotent blocks in `backend/app/db.py` at API startup. A `CASCADE` drop removes analytics staging views; the next Dagster run rebuilds them.
 - **Postgres roles:** the backend creates every role, schema, and grant. Dagster logs in as `dagster` and keeps its tables in the `dagster` schema.
 
@@ -40,7 +40,7 @@ Current state and next work. Rewrite when stale; never log history.
 - A change to a seeded generator changes every Saved Sky. Compare the production bundle or fixed-seed screenshots before and after.
 - A behaviour-neutral frontend change leaves `frontend/dist/assets/*.js` byte-identical apart from changed property names.
 - The backend tests need Postgres on `localhost:5432` (`docker compose up db` in `backend/`).
-- `npm run test:e2e` needs Docker running; it starts the API and the frontend itself and leaves test accounts in the local Postgres.
+- `npm run test:e2e` needs Docker running; it starts the API and the frontend itself and leaves test accounts in the local Postgres. Its 90 seconds include server start; when the API image needs building, run `docker compose up --build` in `backend/` first.
 - `tests/e2e/harness.ts` gives each test its own client address; import `test` from it.
 - The frontend's `wrangler` comes from the root `node_modules` on the box, which no deploy reinstalls.
 - Root TypeScript is pinned for the linter; `frontend/` carries its own newer TypeScript for the build.

@@ -55,10 +55,10 @@ const saveSky = async (page: Page): Promise<string> => {
   return address;
 };
 
-// The Gallery shows, and its tiles have replaced the Sky canvas.
+// The Gallery shows its tiles, or says it has none.
 const galleryShown = async (page: Page): Promise<void> => {
   await expect(page).toHaveURL(GALLERY_ADDRESS);
-  await page.waitForTimeout(1_500);
+  await expect(tiles(page).or(page.getByText(EMPTY_GALLERY)).first()).toBeVisible();
 };
 
 const openGallery = async (page: Page): Promise<void> => {
@@ -141,7 +141,6 @@ test("UC-25 Open a Sky from the Gallery", async ({ page }) => {
   const tile = tiles(page).first();
   await hoverTileEmpty(page, tile);
   await clickHere(page);
-  await page.waitForTimeout(1_000);
   await expect(page).toHaveURL(GALLERY_ADDRESS);
   await hoverTileStar(page, tile);
   await clickHere(page);

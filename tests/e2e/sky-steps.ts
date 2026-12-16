@@ -66,11 +66,23 @@ export const allowStars = async (page: Page): Promise<void> => {
   await page.unroute(STAR_ROUTES);
 };
 
-/** Screenshot the static Sky, hiding the changing footer. */
+/** Screenshot the Sky as it is now, hiding the changing footer. */
+export const livePicture = (page: Page): Promise<Buffer> =>
+  page.screenshot({ mask: [footer(page)], animations: "disabled" });
+
+/** Screenshot the static Sky once it holds still. */
 export const skyPicture = async (page: Page): Promise<Buffer> => {
   await page.mouse.move(0, 0);
-  await page.waitForTimeout(1_500);
-  return page.screenshot({ mask: [footer(page)], animations: "disabled" });
+  await expect(skyCanvas(page)).toBeVisible();
+  let picture = await livePicture(page);
+  await expect
+    .poll(async () => {
+      const earlier = picture;
+      picture = await livePicture(page);
+      return picture.equals(earlier);
+    })
+    .toBe(true);
+  return picture;
 };
 
 /** True when the pointer shows a hand over the canvas. */
