@@ -11,6 +11,7 @@ const STAR_PATH = "/stars/";
 const STAR_ROUTES = `**${STAR_PATH}**`;
 const GRID_STEP = 16;
 const SEARCH_MILLISECONDS = 45_000;
+const RENDER_MILLISECONDS = 5_000;
 
 /** The Sky canvas, found by its place on the page. */
 export const skyCanvas = (page: Page): Locator => page.locator("canvas").first();
@@ -66,11 +67,23 @@ export const allowStars = async (page: Page): Promise<void> => {
   await page.unroute(STAR_ROUTES);
 };
 
-/** Screenshot the static Sky, hiding the changing footer. */
+/** Screenshot the Sky as it is now, hiding the changing footer. */
+export const livePicture = (page: Page): Promise<Buffer> =>
+  page.screenshot({ mask: [footer(page)], animations: "disabled" });
+
+/** Screenshot the static Sky once it holds still. */
 export const skyPicture = async (page: Page): Promise<Buffer> => {
   await page.mouse.move(0, 0);
-  await page.waitForTimeout(1_500);
-  return page.screenshot({ mask: [footer(page)], animations: "disabled" });
+  await expect(skyCanvas(page)).toBeVisible();
+  let picture = await livePicture(page);
+  await expect
+    .poll(async () => {
+      const earlier = picture;
+      picture = await livePicture(page);
+      return picture.equals(earlier);
+    })
+    .toBe(true);
+  return picture;
 };
 
 /** True when the pointer shows a hand over the canvas. */
@@ -106,6 +119,15 @@ export const hoverStar = async (page: Page): Promise<void> => {
   throw new Error("No Star came under the pointer");
 };
 
+// Wait for the new Sky's Readout; one in 420 repeats the last.
+const readoutRendered = async (page: Page, earlier: string): Promise<void> => {
+  const deadline = Date.now() + RENDER_MILLISECONDS;
+  let shown = earlier;
+  while (shown === earlier && Date.now() < deadline) {
+    shown = await readout(page).innerText();
+  }
+};
+
 /** Hover a falling Star and click it; returns once at /sky/<token>. */
 export const fallIntoStar = async (page: Page): Promise<string> => {
   const before = page.url();
@@ -114,6 +136,6 @@ export const fallIntoStar = async (page: Page): Promise<string> => {
   await clickHere(page);
   await expect(page).not.toHaveURL(before);
   await expect(page).toHaveURL(SKY_ADDRESS);
-  await expect(readout(page)).not.toHaveText(beforeReadout);
+  await readoutRendered(page, beforeReadout);
   return page.url();
 };

@@ -12,6 +12,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: "list",
+  // The 90-second limit is the CEO's; make tests faster instead.
+  globalTimeout: 90_000,
   // Some use cases wait 30 seconds for the Counter.
   timeout: 90_000,
   use: {

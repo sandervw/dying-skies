@@ -8,6 +8,7 @@ import {
   footer,
   hoverStar,
   isStarRequest,
+  livePicture,
   pointerIsHand,
   readout,
   skyCanvas,
@@ -41,6 +42,10 @@ test("UC-02 Fall into a Star", async ({ page }) => {
   const newStars = page.waitForRequest((request) => isStarRequest(request.url()));
   await fallIntoStar(page);
   await newStars;
+  // One Sky in 420 repeats the Root's Readout; fall on from it.
+  if ((await readout(page).innerText()) === rootReadout) {
+    await fallIntoStar(page);
+  }
   await expect(readout(page)).not.toHaveText(rootReadout);
   await hoverStar(page);
   await blockStars(page);
@@ -52,10 +57,10 @@ test("UC-03 Same Seed, same Sky", async ({ page }) => {
   await page.goto("/");
   await fallIntoStar(page);
   const firstReadout = await readout(page).innerText();
-  const livePicture = await skyPicture(page);
+  const withStars = await livePicture(page);
   await page.reload();
   await expect(readout(page)).toHaveText(firstReadout);
-  expect((await skyPicture(page)).equals(livePicture)).toBe(false);
+  await expect.poll(async () => (await livePicture(page)).equals(withStars)).toBe(false);
   await blockStars(page);
   await page.reload();
   const staticPicture = await skyPicture(page);
