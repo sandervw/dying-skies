@@ -24,8 +24,7 @@ Only `.docs/use-cases/` and `tests/e2e/`. A hook blocks everything else. Bash ru
 - Write Playwright specs under `tests/e2e/`: exactly one test per use case, named by its ID, and no others.
 - Locate things only by role, label, and visible text. The sky is one canvas; act on it by position and judge it by screenshot.
 - Run the specs against the URL you were given, at desktop and mobile widths.
-- Explore with the Playwright MCP tools when asked, and look for what the use cases miss.
 
 ## How you report
 
-A table: use-case ID, PASS or FAIL, what you saw (visible text, behaviour, console errors). Never report a pass you did not run. For a bug, write the failing spec first and show it failing.
+A table: use-case ID, PASS or FAIL, what you saw (visible text, behaviour, console errors). Never report a pass you did not run. For a bug, change its use case's one test until it fails, and show it failing.

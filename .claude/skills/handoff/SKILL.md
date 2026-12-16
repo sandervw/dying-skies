@@ -33,8 +33,8 @@ Current state and next work. Rewrite when stale; never log history.
 
 ## Gotchas
 
-- `gh pr merge` is blocked by `.claude/hooks/require_reviews.py` until the review PASS comments name the head commit. Re-review after every push.
-- The doc hook blocks until `doc-cutter` has seen every Markdown file changed on the branch.
+- `gh pr merge` is blocked by `.claude/hooks/require_reviews.py` until each required review has a PASS comment on the PR.
+- `.claude/hooks/trim_docs.py` blocks the first commit of any changed Markdown; reread the named docs, then commit again.
 - Agent, skill, and hook changes need a session restart. An unquoted `: ` in an agent `description` breaks loading.
 - Every merge to `main` deploys each piece whose folder it touches, a piece's `CLAUDE.md` and docs included. Watch it with `gh run watch`.
 - A change to a seeded generator changes every Saved Sky. Compare the production bundle or fixed-seed screenshots before and after.
