@@ -18,7 +18,7 @@
     "@fontsource/silkscreen": "5.3.0",
     "@tanstack/react-query": "5.108.4",
     "argon2id": "1.0.1",
-    "hono": "^4.13.16",
+    "hono": "^5.0.3",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-router-dom": "7.18.7",
