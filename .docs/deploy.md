@@ -58,4 +58,4 @@ npx wrangler secret put SEED_HMAC_SECRET
 npx wrangler preview base-config secret put SEED_HMAC_SECRET
 ```
 
-A new production value makes every Tag issued before it fail to verify.
+A new production value makes every Tag issued before it fail to verify. A copy of the production value is the object `SEED_HMAC_SECRET-production.txt` in the private R2 bucket `dying-skies-backup`.
