@@ -17,7 +17,7 @@ A Hono API in the Cloudflare Worker, on D1. Full endpoint spec: `api-contract.md
 - An anonymous httponly `session_id` cookie names a session, which holds the Issuance count and is never deleted. An unknown `session_id` cookie gets a new session (`sessions.ts`).
 - A login links a user to one session in the `logins` table; logout deletes it (`logins.ts`).
 - Signup and login create a new session with a fresh one-year cookie, delete any login on the old cookie's session, and log in on the new one, in one D1 batch. Old sessions stay; a star issued before login can be saved after.
-- `core/password-hash.ts` hashes passwords with argon2id (64 MiB, 3 passes, 4 lanes) in WebAssembly and verifies any hash in that format. Login verifies a fixed hash for unknown users.
+- `core/password-hash.ts` hashes passwords with argon2id (64 MiB, 3 passes, 4 lanes) in WebAssembly and verifies any hash in that format. Login spends one hash's time on an unknown user.
 - A user keeps at most 4 logins; a fifth evicts the oldest.
 
 ## Password gate

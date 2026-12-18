@@ -59,7 +59,7 @@ export async function reserveIssuance(database: D1Database, sessionId: string, c
     .bind(count, sessionId)
     .first<{ counter: number }>();
   if (raised === null) {
-    throw new Error(`session ${sessionId} vanished before its Issuance count rose`);
+    throw new Error("the Session vanished before its Issuance count rose");
   }
   return raised.counter - count;
 }

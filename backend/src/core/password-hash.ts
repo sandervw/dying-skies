@@ -42,6 +42,12 @@ export async function hashPassword(password: string, salt: Uint8Array): Promise<
   return `$argon2id$v=19$${cost}$${encodeBase64(salt)}$${encodeBase64(tag)}`;
 }
 
+/** Spend one hash's time on an unknown User, then fail. */
+export async function failAfterHashTime(password: string): Promise<false> {
+  await digest(password, new Uint8Array(SALT_BYTES), COST, TAG_BYTES);
+  return false;
+}
+
 // Compares every byte, so timing shows nothing about the match.
 const bytesEqual = (left: Uint8Array, right: Uint8Array): boolean => {
   const difference = left.reduce(

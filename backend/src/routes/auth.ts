@@ -4,17 +4,13 @@ import { Hono } from "hono";
 import { z } from "zod";
 
 import type { AppEnvironment } from "../app-environment";
-import { SALT_BYTES, hashPassword, verifyPassword } from "../core/password-hash";
+import { SALT_BYTES, failAfterHashTime, hashPassword, verifyPassword } from "../core/password-hash";
 import { allRulesPass, checkPassword, riddleAt } from "../core/password-rules";
 import { refuse } from "../errors";
 import { deleteLogin, loggedInUser, startLogin } from "../logins";
 import { limitPerAddress, readBody } from "../request-guards";
 
 const MAX_PASSWORD_CHARACTERS = 127;
-
-// An unknown username spends the same argon2 time on this hash.
-const TIMING_GUARD_HASH =
-  "$argon2id$v=19$m=65536,t=3,p=4$Mwh6zRJhqcbHsKvTqp/tsg$YE4fWJeVwMSNoft3g4w4JpeU9l5fFcF+DDsVPAVBA9o";
 
 const characterCount = (text: string): number => [...text].length;
 
@@ -75,7 +71,9 @@ authRoutes.post("/login", limitPerAddress("TEN_PER_MINUTE"), async (context) => 
   const user = await context.env.DATABASE.prepare("SELECT id, password_hash FROM users WHERE username = ?1")
     .bind(body.username)
     .first<{ id: string; password_hash: string }>();
-  const isVerified = await verifyPassword(body.password, user?.password_hash ?? TIMING_GUARD_HASH);
+  // An unknown username spends the same argon2 time as a known one.
+  const isVerified =
+    user === null ? await failAfterHashTime(body.password) : await verifyPassword(body.password, user.password_hash);
   if (user === null || !isVerified) {
     return refuse(context, 401, "invalid_credentials");
   }
