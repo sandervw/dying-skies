@@ -10,17 +10,16 @@ Current state and next work. Rewrite when stale; never log history.
 ## State
 
 - **The app** is one Cloudflare Worker, `dying-skies`, with D1: falling from sky to sky, accounts, saving, the Gallery, destroying, the Counter, music, and the analytics page at `/analytics/`.
-- **Hosting:** `backend/src/` is the Worker's code; the frontend and the analytics page are its static assets. Workers Builds deploys `main` to production. A Preview runs on the `dying-skies-preview` database.
+- **Hosting:** `backend/src/` is the Worker's code; the frontend and the analytics page are its static assets. Workers Builds deploys `main` to production and every other branch to a Preview on the `dying-skies-preview` database.
 - **Checks:** `main` requires the `checks` job. The black-box suite, one Playwright test per use case, runs at desktop and phone widths: locally with `npm run test:e2e`, and in CI as the `e2e` job, split across four runners with `--shard`. A run stops after 90 seconds.
 - **Schema changes** are numbered files in `migrations/`, applied with `wrangler d1 migrations apply` as `.docs/deploy.md` describes.
 
 ## Next
 
-1. Preview builds are off in Workers Builds; only `main` has a trigger. The CEO turns on **Enable Preview Builds** as `.docs/deploy.md` describes.
-2. The OVH box still exists with its services disabled. The CEO cancels it at OVH. Its last Postgres dump is `dying-skies-final-2026-12-18.pgdump` in the private R2 bucket `dying-skies-backup`.
-3. The untracked `infra/`, `backend/.env`, `analytics/.env`, and `frontend/.env*` leftovers on the CEO's PC hold secrets for the retired box; delete them on the CEO's yes.
-4. React stays at 19.2 (#12, #20 open): 19.3 fails UC-05 and UC-07.
-5. DNSSEC is on and `pending` until Cloudflare Registrar publishes the DS record. Confirm it reads `active`.
+1. The OVH box still exists with its services disabled. The CEO cancels it at OVH. Its last Postgres dump is `dying-skies-final-2026-12-18.pgdump` in the private R2 bucket `dying-skies-backup`.
+2. The untracked `infra/`, `backend/.env`, `analytics/.env`, and `frontend/.env*` leftovers on the CEO's PC hold secrets for the retired box; delete them on the CEO's yes.
+3. React stays at 19.2 (#12, #20 open): 19.3 fails UC-05 and UC-07.
+4. DNSSEC is on and `pending` until Cloudflare Registrar publishes the DS record. Confirm it reads `active`.
 
 ## CEO preferences
 
