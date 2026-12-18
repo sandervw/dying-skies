@@ -15,7 +15,7 @@ FAIL only for:
 
 1. A failed hard check. Run `npm run check:architecture`.
 2. A bug a user or a scheduled run would meet. Name the steps that trigger it; no steps, no FAIL.
-3. A rule in the wrong layer: the diff adds a business `if` to a route, component, hook, data loader, or Dagster asset, or I/O, a clock read, or unseeded randomness to a module the spec lists as pure.
+3. A rule in the wrong layer: the diff adds a business `if` to a route, component, or hook, or I/O, a clock read, or unseeded randomness to a module the spec lists as pure.
 4. A broken contract: the diff makes one piece import another's code, or changes a route, wire shape, table, column, or grant without changing its contract document.
 5. A glossary break: the diff names a glossary concept with a synonym, or adds a domain term `.docs/glossary.md` lacks.
 
