@@ -9,6 +9,7 @@ import type { Measurement, Take } from "./soundLabRender";
 
 const HARSH_LIMIT_DB = -24; // piercing-band level that reads as shrill
 const LOUD_LIMIT_DB = -14; // hearing-weighted level that reads as too loud
+const RING_LIMIT_DB = -35; // treble left ringing after the strike
 const QUICK_SECONDS = 3; // each take's length in the picks run
 const FADE_SECONDS = 0.15;
 const PICKS_KEY = "soundLabPicks";
@@ -36,7 +37,8 @@ const SKIES = Object.keys(INSTRUMENT_SETS).flatMap((setName) =>
 
 const readPicks = (): Set<string> => new Set(JSON.parse(localStorage.getItem(PICKS_KEY) ?? "[]") as string[]);
 
-const isFlagged = (take: Take): boolean => take.harshness > HARSH_LIMIT_DB || take.loudness > LOUD_LIMIT_DB;
+const isFlagged = (take: Take): boolean =>
+  take.harshness > HARSH_LIMIT_DB || take.loudness > LOUD_LIMIT_DB || take.ringing > RING_LIMIT_DB;
 
 // a number now, with its signed-off value beside it when different
 const Reading = ({ now, was, digits }: { now: number; was: number; digits: number }): ReactElement => (
@@ -127,7 +129,7 @@ const SoundLab = (): ReactElement => {
     setPicks(next);
   };
 
-  const sorted = [...rows].sort((first, second) => second.now.harshness - first.now.harshness);
+  const sorted = [...rows].sort((first, second) => second.now.ringing - first.now.ringing);
   const flaggedCount = rows.filter((row) => isFlagged(row.now)).length;
   const progress = status === "idle"
     ? "Not measured yet."
@@ -139,9 +141,9 @@ const SoundLab = (): ReactElement => {
       <p style={styles.info}>
         Each instrument plays four notes (low, middle, high, and an octave up) the way a Sky with that Preset plays it.
         {" "}<b>Loudness</b> is how loud it sounds to a human ear. <b>Harsh band</b> is the sound between 2 and 5 kHz, the
-        range that feels piercing. <b>Brightness</b> is where the weight of the sound sits; higher sounds thinner and
+        range that feels piercing. <b>Ringing</b> is the bright sound (2 to 10 kHz) still sounding after the strike, echoes included; a whistle shows here. <b>Brightness</b> is where the weight of the sound sits; higher sounds thinner and
         sharper. Grey numbers are the last signed-off version. Red rows pass a limit ({HARSH_LIMIT_DB} dB harsh,
-        {" "}{LOUD_LIMIT_DB} dB loud). Tick the ones that sound shrill; <b>Play my picks</b> plays each ticked
+        {" "}{LOUD_LIMIT_DB} dB loud, {RING_LIMIT_DB} dB ringing). Tick the ones that sound shrill; <b>Play my picks</b> plays each ticked
         row&apos;s top note, signed off and then now.
       </p>
       <div style={styles.bar}>
@@ -156,7 +158,7 @@ const SoundLab = (): ReactElement => {
       <table style={styles.table}>
         <thead>
           <tr>
-            {["Shrill?", "Id", "Set", "Preset", "Instrument", "Octave", "Loudness dB", "Harsh band dB", "Brightness Hz", "", ""].map((heading, index) => (
+            {["Shrill?", "Id", "Set", "Preset", "Instrument", "Octave", "Loudness dB", "Harsh band dB", "Ringing dB", "Brightness Hz", "", ""].map((heading, index) => (
               <th key={index} style={styles.cell}>{heading}</th>
             ))}
           </tr>
@@ -174,6 +176,7 @@ const SoundLab = (): ReactElement => {
               <td style={styles.cell}><Reading now={row.now.register} was={row.before.register} digits={0} /></td>
               <td style={styles.cell}><Reading now={row.now.loudness} was={row.before.loudness} digits={1} /></td>
               <td style={styles.cell}><Reading now={row.now.harshness} was={row.before.harshness} digits={1} /></td>
+              <td style={styles.cell}><Reading now={row.now.ringing} was={row.before.ringing} digits={1} /></td>
               <td style={styles.cell}><Reading now={row.now.brightness} was={row.before.brightness} digits={0} /></td>
               <td style={styles.cell}>
                 <button style={styles.button} onClick={() => playRow(row.now.samples, `${row.id}: now`)}>Play</button>

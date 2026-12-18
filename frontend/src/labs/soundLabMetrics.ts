@@ -5,6 +5,7 @@ const HOP_SIZE = FRAME_SIZE / 2;
 const HANN_POWER = 0.375; // mean square of a Hann window
 const HARSH_LOW_HZ = 2000; // the band ears find most piercing
 const HARSH_HIGH_HZ = 5000;
+const TREBLE_HIGH_HZ = 10000; // top of the band a whistle rings in
 const SILENCE = 1e-12; // keeps log10 finite on silent audio
 
 /** how one stretch of audio measures. */
@@ -12,6 +13,7 @@ interface SoundStats {
   readonly loudness: number; // dB, weighted like human hearing
   readonly harshness: number; // dB inside the piercing band
   readonly brightness: number; // Hz, the spectrum's centre of mass
+  readonly treble: number; // dB from 2 to 10 kHz
 }
 
 // in-place radix-2 FFT over real and imaginary parts
@@ -84,6 +86,7 @@ const measureSound = (samples: Float32Array, start: number, end: number, sampleR
   let total = 0;
   let weighted = 0;
   let harsh = 0;
+  let treble = 0;
   let moment = 0;
   power.forEach((value, bin) => {
     const frequency = bin * binHz;
@@ -91,10 +94,12 @@ const measureSound = (samples: Float32Array, start: number, end: number, sampleR
     weighted += value * hearingWeight(frequency);
     moment += value * frequency;
     if (frequency >= HARSH_LOW_HZ && frequency <= HARSH_HIGH_HZ) harsh += value;
+    if (frequency >= HARSH_LOW_HZ && frequency <= TREBLE_HIGH_HZ) treble += value;
   });
   return {
     loudness: decibels(weighted),
     harshness: decibels(harsh),
+    treble: decibels(treble),
     brightness: total > SILENCE ? moment / total : 0,
   };
 };

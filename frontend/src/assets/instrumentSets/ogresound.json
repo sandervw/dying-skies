@@ -115,6 +115,12 @@
         "decay": 0.45,
         "sustain": 0.05,
         "release": 0.6
+      },
+      "modulationEnvelope": {
+        "attack": 0.002,
+        "decay": 0.4,
+        "sustain": 0.1,
+        "release": 0.6
       }
     },
     "register": 5,
@@ -127,10 +133,18 @@
     },
     "effects": [
       [
+        "Filter",
+        {
+          "type": "highshelf",
+          "frequency": 2500,
+          "gain": -9
+        }
+      ],
+      [
         "PingPongDelay",
         {
           "delayTime": 0.25,
-          "feedback": 0.45,
+          "feedback": 0.3,
           "wet": 0.35
         }
       ],

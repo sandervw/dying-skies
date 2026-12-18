@@ -14,10 +14,12 @@ const SAMPLE_RATE = 44100;
 const TEST_CHORD = [0, 4, 7]; // root, third, fifth; the fourth note is the octave
 const TEST_NOTES = 4;
 const GAP_SECONDS = 2; // lets each note and its echo fade
+const STRIKE_SECONDS = 0.3; // ringing is measured after the strike
 
 /** one render of one instrument: its numbers and its audio. */
 interface Take extends SoundStats {
   readonly register: number;
+  readonly ringing: number; // dB from 2 to 10 kHz after the strike
   readonly samples: Float32Array; // all four test notes
   readonly topNote: Float32Array; // the octave, usually the sharpest
 }
@@ -90,6 +92,12 @@ const renderTakes = async (set: InstrumentSet, preset: Preset): Promise<Take[]> 
       const start = Math.round(noteStart(segment, step) * SAMPLE_RATE);
       return measureSound(samples, start, start + Math.round(segment.noteSeconds * SAMPLE_RATE), SAMPLE_RATE);
     });
+    const rings = STEPS.map((step) => measureSound(
+      samples,
+      Math.round((noteStart(segment, step) + STRIKE_SECONDS) * SAMPLE_RATE),
+      Math.round(noteStart(segment, step + 1) * SAMPLE_RATE),
+      SAMPLE_RATE,
+    ).treble);
     return {
       register: segment.register,
       samples: slice(segment.startSeconds, noteStart(segment, TEST_NOTES)),
@@ -97,6 +105,8 @@ const renderTakes = async (set: InstrumentSet, preset: Preset): Promise<Take[]> 
       loudness: Math.max(...notes.map((note) => note.loudness)),
       harshness: Math.max(...notes.map((note) => note.harshness)),
       brightness: Math.max(...notes.map((note) => note.brightness)),
+      treble: Math.max(...notes.map((note) => note.treble)),
+      ringing: Math.max(...rings),
     };
   });
 };

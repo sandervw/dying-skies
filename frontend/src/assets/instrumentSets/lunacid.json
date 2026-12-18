@@ -209,7 +209,13 @@
         "type": "triangle"
       },
       "harmonicity": 2.76,
-      "modulationIndex": 3.5
+      "modulationIndex": 3.5,
+      "modulationEnvelope": {
+        "attack": 0.002,
+        "decay": 0.4,
+        "sustain": 0.1,
+        "release": 0.6
+      }
     },
     "register": 4,
     "hold": 4,
@@ -221,6 +227,14 @@
       "Q": 1.2
     },
     "effects": [
+      [
+        "Filter",
+        {
+          "type": "highshelf",
+          "frequency": 2500,
+          "gain": -9
+        }
+      ],
       [
         "FeedbackDelay",
         {

@@ -164,10 +164,18 @@
     },
     "effects": [
       [
+        "Filter",
+        {
+          "type": "highshelf",
+          "frequency": 2500,
+          "gain": -9
+        }
+      ],
+      [
         "FeedbackDelay",
         {
           "delayTime": "4n",
-          "feedback": 0.65,
+          "feedback": 0.4,
           "wet": 0.25
         }
       ],
