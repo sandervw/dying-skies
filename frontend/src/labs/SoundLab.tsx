@@ -113,6 +113,12 @@ const SoundLab = (): ReactElement => {
     playback.current.source?.stop();
   };
 
+  // one row's clip; ends any picks run first
+  const playRow = (audio: Float32Array, label: string): void => {
+    stop();
+    void playAudio(audio, label);
+  };
+
   const togglePick = (id: string): void => {
     const next = new Set(picks);
     if (next.has(id)) next.delete(id);
@@ -170,10 +176,10 @@ const SoundLab = (): ReactElement => {
               <td style={styles.cell}><Reading now={row.now.harshness} was={row.before.harshness} digits={1} /></td>
               <td style={styles.cell}><Reading now={row.now.brightness} was={row.before.brightness} digits={0} /></td>
               <td style={styles.cell}>
-                <button style={styles.button} onClick={() => void playAudio(row.now.samples, `${row.id}: now`)}>Play</button>
+                <button style={styles.button} onClick={() => playRow(row.now.samples, `${row.id}: now`)}>Play</button>
               </td>
               <td style={styles.cell}>
-                <button style={styles.button} onClick={() => void playAudio(row.before.samples, `${row.id}: before`)}>Before</button>
+                <button style={styles.button} onClick={() => playRow(row.before.samples, `${row.id}: before`)}>Before</button>
               </td>
             </tr>
           ))}
