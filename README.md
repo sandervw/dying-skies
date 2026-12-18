@@ -16,18 +16,16 @@ Most stars will die.
 
 ## The project
 
-Four pieces, each self-contained, integrating over defined contracts.
+Three pieces, each self-contained, integrating over defined contracts, shipped as one Cloudflare Worker.
 
-**Frontend**. The visual layer: seed rendering, routing, interaction, and the counter. Vite and React with a Canvas 2D renderer, deployed on Cloudflare.
+**Frontend**. The visual layer: seed rendering, routing, interaction, and the counter. Vite and React with a Canvas 2D renderer.
 
-**Backend**. Seed issuance, save verification, the global counters, persistence, and auth. FastAPI and Postgres, running on an OVH VPS.
+**Backend**. Seed issuance, save verification, the global counters, persistence, and auth. Hono on a Cloudflare Worker, with D1.
 
-**Analytics**. The metrics pipeline behind the public breakdown at dyingskies.com/analytics. Dagster, dbt, and Observable Framework.
-
-**Infra**. The OVH VPS that hosts the backend and analytics, provisioned with OpenTofu.
+**Analytics**. The public breakdown at dyingskies.com/analytics. Observable Framework.
 
 ## Deploy
 
-Pushes to main deploy the pieces they touch through GitHub Actions. Infrastructure is applied by hand with OpenTofu.
+Every merge to main deploys the Worker through Cloudflare Workers Builds.
 
-Each piece carries its own README and docs; cross-cutting design lives in .docs, and the full concept is in .docs/outline.md.
+Each piece carries its own docs; cross-cutting design lives in .docs, and the full concept is in .docs/outline.md.

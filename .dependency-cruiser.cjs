@@ -1,4 +1,4 @@
-// Frontend layer rules from .docs/architecture.md section 2.
+// Import rules from .docs/architecture.md: frontend layers and the pieces.
 
 const SOURCE = "^frontend/src";
 
@@ -18,7 +18,17 @@ const layerRules = Object.entries(FORBIDDEN_IMPORTS).map(([layers, forbidden]) =
   to: { path: `${SOURCE}/(${forbidden})/` },
 }));
 
-/** Import rules for the frontend layers and the four pieces. */
+const PIECES = ["frontend", "backend", "analytics"];
+
+const pieceRules = PIECES.map((piece) => ({
+  name: "pieces-share-no-code",
+  severity: "error",
+  comment: "A piece imports only its own files and its packages.",
+  from: { path: `^${piece}/` },
+  to: { pathNot: [`^${piece}/`, "(^|/)node_modules/", "^cloudflare:"], dependencyTypesNot: ["core"] },
+}));
+
+/** Import rules for the frontend layers and the three pieces. */
 module.exports = {
   forbidden: [
     ...layerRules,
@@ -29,12 +39,13 @@ module.exports = {
       from: { pathNot: `${SOURCE}/labs/` },
       to: { path: `${SOURCE}/labs/` },
     },
+    ...pieceRules,
     {
-      name: "pieces-share-no-code",
+      name: "backend-core-is-pure",
       severity: "error",
-      comment: "The frontend imports only its own files and its packages.",
-      from: { path: "^frontend/" },
-      to: { pathNot: ["^frontend/", "(^|/)node_modules/"], dependencyTypesNot: ["core"] },
+      comment: "Backend core imports only core files and packages.",
+      from: { path: "^backend/src/core/" },
+      to: { path: "^backend/", pathNot: "^backend/src/core/" },
     },
     {
       name: "no-circular",
@@ -46,8 +57,9 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules|frontend/vendor" },
+    exclude: { path: "\\.observablehq/" },
     tsPreCompilationDeps: true,
-    tsConfig: { fileName: "frontend/tsconfig.app.json" },
+    tsConfig: { fileName: "tsconfig.web.json" },
     enhancedResolveOptions: {
       exportsFields: ["exports"],
       conditionNames: ["import", "require", "node", "default", "types"],

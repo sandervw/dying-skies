@@ -9,7 +9,7 @@ interface Stats {
 const STATS_REFETCH_INTERVAL_MS = 15000;
 
 const fetchStats = async (): Promise<Stats> => {
-  const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/stats`);
+  const response = await fetch("/api/stats");
 
   if (!response.ok) {
     throw new Error(`Failed to fetch stats: ${response.status}`);

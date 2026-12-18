@@ -9,11 +9,10 @@ The pieces share no code.
 | Piece | Owns | Meets the others through |
 |---|---|---|
 | `frontend/` | Sky rendering, routing, interaction, music, the Counter | The HTTP API in `backend/.docs_backend/api-contract.md` |
-| `backend/` | Star issuance, save verification, the Counter's totals, sessions, accounts, and every Postgres role, schema, and grant | The HTTP API; the tables and grants in `backend/.docs_backend/data-contract.md` |
-| `analytics/` | dbt marts, the Dagster schedule, the site at `/analytics/` | Read-only Postgres access as `analytics_reader`; Dagster storage as `dagster` |
-| `infra/` | The VPS, its services, its tunnels, and Postgres with its `skies` role and database | The host conventions in `infra/CLAUDE.md` |
+| `backend/` | Star issuance, save verification, the Counter's totals and trends, sessions, accounts, the D1 database, and serving the built pages | The HTTP API; the tables in `backend/.docs_backend/data-contract.md` |
+| `analytics/` | The page at `/analytics/` | The HTTP API |
 
-A file imports only from its own piece. A contract document changes in the same PR as the route, wire shape, table, column, or grant it describes.
+The pieces build into one Cloudflare Worker: the backend is its code, and the frontend and the analytics page are its static assets. A file imports only from its own piece. A contract document changes in the same PR as the route, wire shape, table, or column it describes.
 
 ## 2. Frontend layers
 
@@ -36,27 +35,29 @@ A file imports only from its own piece. A contract document changes in the same 
 
 ## 3. Backend layers
 
-| Module (`backend/app/`) | Role |
+| Module (`backend/src/`) | Role |
 |---|---|
-| `routes/` | Parse the request with Pydantic, call the rule modules, run the star, stats, and account queries, shape the response |
-| `security.py`, `encoding.py`, `password_rules.py` | Rules: HMAC seeds and tags, argon2id, base64url, the password rules. `security.py` reads `SEED_HMAC_SECRET`; `password_rules.py` reads its word lists and picks a riddle at random |
-| `session.py`, `login.py`, `db.py` | The session cookie and issuance count; logins; the pool, schema, roles |
-| `rate_limit.py`, `errors.py`, `main.py` | The limiter, the error envelope, app wiring |
+| `routes/` | Parse the request with zod, call the rule modules, run the star, stats, and account queries, shape the response |
+| `core/` | Pure rules: argon2id, base64url, the password rules and their word lists. It imports nothing outside `core/` and reads no clock, network, or randomness |
+| `seeds.ts` | HMAC seeds and tags, from `SEED_HMAC_SECRET` |
+| `sessions.ts`, `logins.ts` | The session cookie and issuance count; logins |
+| `request-guards.ts`, `errors.ts` | The rate limit, the JSON body check, the error envelope |
+| `pages.ts`, `hosts.ts`, `index.ts` | The built pages with their security headers, the host rules, app wiring |
 
-Every query binds its values as parameters. `db.py` creates the tables, the `analytics` and `dagster` schemas, and the `analytics_reader`, `dagster`, and `skies_admin` roles on startup.
+Every query binds its values as parameters. `migrations/` holds the schema.
 
 ## 4. Analytics flow
 
-dbt reads the backend's tables as sources, builds staging views and mart tables into the `analytics` schema, and Observable data loaders read the marts through `observable/db.js`. Dagster runs the dbt build and the site deploy every six hours and emails the operator when a run fails.
+The analytics page fetches `/api/stats` and `/api/stats/trends` in the browser on every visit. The backend computes both from D1.
 
 ## 5. Security
 
 - **Accounts.** A username and a password, with no email and no reset. The signup and login fields show the password as plain text and refuse paste, drop, and autofill.
-- **Password rules.** A signup password holds a colour, a zodiac sign, the answer to the assigned riddle, a digit, and a special character. The word lists and riddle answers stay on the server; `/auth/password/check` returns one boolean per rule.
+- **Password rules.** A signup password holds a colour, a zodiac sign, the answer to the assigned riddle, a digit, and a special character. The word lists and riddle answers stay on the server; `/api/auth/password/check` returns one boolean per rule.
 - **Passwords.** Hashed with argon2id. A login for an unknown username spends the same argon2 time and returns the same error as a wrong password.
-- **Sessions.** An anonymous `session_id` cookie (`HttpOnly`, `SameSite=Lax`, `Secure` by default, one year) names a session, which holds the issuance count and is never deleted. An unknown `session_id` cookie gets a new session. Signup and login start a new session with a fresh cookie and link it to the user in `logins`; logout deletes the login. A user keeps 4 logins, and a fifth evicts the oldest.
+- **Sessions.** An anonymous `session_id` cookie (`HttpOnly`, `SameSite=Lax`, `Secure`, one year) names a session, which holds the issuance count and is never deleted. An unknown `session_id` cookie gets a new session. Signup and login start a new session with a fresh cookie and link it to the user in `logins`; logout deletes the login. A user keeps 4 logins, and a fifth evicts the oldest.
 - **Seeds and tags.** A seed is `HMAC(secret, session_id || issuance count)` and its tag is `HMAC(secret, seed)`. A save is accepted only when the tag verifies in constant time. Destroy and list act only on the caller's own rows.
-- **Rate limits.** Per client address, listed in the API contract. `X-Forwarded-For` counts only for `TRUSTED_PROXY_HOPS`.
-- **Browser.** CORS allows the single `FRONTEND_ORIGIN` with credentials. `frontend/worker.ts` sends a nonced Content Security Policy and the security headers on every page; `analytics/observable/_headers` sends them without a script policy.
-- **Analytics access.** `analytics_reader` reads `saved_stars`, the `sessions` columns `counter` and `created_at`, and the `users` columns `id`, `username`, and `created_at`. Dagster logs in as `dagster`, which owns only the `dagster` schema.
-- **Secrets.** Runtime secrets live in `/etc/skies/.env` on the box and in each piece's gitignored `.env`. `SKIES_SSH_KEY` is the one GitHub secret.
+- **Rate limits.** Per client address and route, listed in the API contract. The address is Cloudflare's `CF-Connecting-IP`; `X-Forwarded-For` counts only on `localhost`.
+- **Browser.** The API shares the app's origin and sends no CORS headers. A request body must be typed as JSON, which a cross-site form cannot send. `backend/src/pages.ts` sends a nonced Content Security Policy and the security headers on every page; `public/_headers` sends them on the analytics page without a script policy.
+- **Hosts.** Production answers only on `dyingskies.com`. A Preview has its own database, secret, and rate limits, and marks every response `noindex`.
+- **Secrets.** `SEED_HMAC_SECRET` is the one secret: a Worker secret in production and in Previews, and the gitignored `.dev.vars` locally. GitHub holds no secrets.

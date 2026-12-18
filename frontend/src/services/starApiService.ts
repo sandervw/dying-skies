@@ -2,7 +2,7 @@ import { encodeSeed, decodeSeed } from "./routeService";
 import { failFrom } from "./apiError";
 import type { Seed } from "./randomService";
 
-const base = import.meta.env.VITE_API_BASE_URL;
+const base = "/api";
 
 /** the query key prefix for the signed-in user's Saved tokens. */
 const SAVED_SKIES_QUERY_KEY = ["stars", "mine"] as const;

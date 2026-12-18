@@ -1,0 +1,63 @@
+// Top level is production; "previews" configures Worker Previews for pull requests.
+// Previews inherit nothing at runtime, so bindings and vars repeat there.
+// Deploy flow and settings: .docs/deploy.md.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "dying-skies",
+  "main": "./backend/src/index.ts",
+  "compatibility_date": "2026-10-19",
+  // Production answers only on dyingskies.com; Previews keep their workers.dev URLs.
+  "workers_dev": false,
+  "preview_urls": true,
+  "routes": [{ "pattern": "dyingskies.com", "custom_domain": true }],
+  "assets": {
+    "binding": "ASSETS",
+    // Unmatched paths reach the Worker, which serves the app shell.
+    "not_found_handling": "none",
+    // Pages pass the Worker for security headers; hashed files and the analytics site skip it.
+    "run_worker_first": ["/*", "!/assets/*", "!/analytics/*"]
+  },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "APP_ENVIRONMENT": "production"
+  },
+  // Production: `wrangler secret put`; previews: `wrangler preview base-config secret put`.
+  "secrets": {
+    "required": ["SEED_HMAC_SECRET"]
+  },
+  // Per client address and route: logins and signups, then checks and Batches.
+  "ratelimits": [
+    { "name": "TEN_PER_MINUTE", "namespace_id": "4001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "SIXTY_PER_MINUTE", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DATABASE",
+      "database_name": "dying-skies",
+      "database_id": "4f6f5527-e986-4cee-b996-d97dbe93884d",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "previews": {
+    "observability": {
+      "enabled": true
+    },
+    "vars": {
+      "APP_ENVIRONMENT": "preview"
+    },
+    "ratelimits": [
+      { "name": "TEN_PER_MINUTE", "namespace_id": "4002", "simple": { "limit": 10, "period": 60 } },
+      { "name": "SIXTY_PER_MINUTE", "namespace_id": "4102", "simple": { "limit": 60, "period": 60 } }
+    ],
+    "d1_databases": [
+      {
+        "binding": "DATABASE",
+        "database_name": "dying-skies-preview",
+        "database_id": "865bcbe2-cfc0-4826-adc6-ae30017b2b8d",
+        "migrations_dir": "migrations"
+      }
+    ]
+  }
+}

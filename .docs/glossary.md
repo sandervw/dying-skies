@@ -8,7 +8,7 @@ The ubiquitous language of Dying Skies, one line per term. Code, issues, and UI 
 - **Seed:** 32 bytes that fix a Sky's static art and its music readout.
 - **Token:** a Seed written as unpadded base64url, about 43 characters; the form used in addresses and on the wire.
 - **Root sky:** the fixed Sky at `/`, the origin of the universe.
-- **Star:** a falling object that carries the Seed of the Sky it opens. A Star is Issued; the Sky it opens is Saved, Destroyed, or Died. The `/stars/*` routes and the `saved_stars` table keep the Star name.
+- **Star:** a falling object that carries the Seed of the Sky it opens. A Star is Issued; the Sky it opens is Saved, Destroyed, or Died. The `/api/stars/*` routes and the `saved_stars` table keep the Star name.
 - **Constellation:** the connected dots in a Sky's static art.
 - **Palette:** the colours a Sky gives its Stars.
 - **Sky profile:** the Seed-derived settings shared by every Star in a Sky.
@@ -44,6 +44,6 @@ The ubiquitous language of Dying Skies, one line per term. Code, issues, and UI 
 
 ## Project
 
-- **Piece:** one of `frontend`, `backend`, `analytics`, `infra`.
+- **Piece:** one of `frontend`, `backend`, `analytics`.
 - **Contract:** a document that fixes what one Piece offers another.
-- **Mart:** a table dbt builds for the analytics site to read.
+- **Preview:** a deployed copy of a branch at its own workers.dev address, on the Preview database.

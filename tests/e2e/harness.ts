@@ -1,7 +1,7 @@
 import { test as base } from "@playwright/test";
-import { apiURL } from "./playwright.config";
-import solvedRiddles from "./riddle-answers.json";
+import solvedRiddles from "./riddle-answers.json" with { type: "json" };
 
+const API_ROUTES = "**/api/**";
 const PRODUCTION_SITE = "https://dyingskies.com/**";
 
 const randomOctet = (): number => Math.floor(Math.random() * 256);
@@ -21,7 +21,7 @@ export const test = base.extend<{ isolation: void }>({
     async ({ context }, use): Promise<void> => {
       // The API limits requests per address; give each test its own.
       const address = `10.${randomOctet()}.${randomOctet()}.${randomOctet()}`;
-      await context.route(`${apiURL}/**`, (route) =>
+      await context.route(API_ROUTES, (route) =>
         route.continue({ headers: { ...route.request().headers(), "x-forwarded-for": address } }),
       );
       await context.route(PRODUCTION_SITE, (route) =>

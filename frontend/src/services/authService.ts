@@ -1,7 +1,7 @@
 import { failFrom } from "./apiError";
 import type { AuthUser, PasswordRules, SignupRiddle } from "../types/auth";
 
-const base = import.meta.env.VITE_API_BASE_URL;
+const base = "/api";
 
 interface SignupInput {
   readonly username: string;
