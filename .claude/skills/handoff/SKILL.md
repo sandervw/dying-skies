@@ -16,9 +16,10 @@ Current state and next work. Rewrite when stale; never log history.
 
 ## Next
 
-1. The cutover from the OVH box to the Worker waits for the CEO's yes, step by step. Until then `dyingskies.com` runs the box, and the Preview database holds a copy of its data.
-2. React stays at 19.2 (#12, #20 open): 19.3 fails UC-05 and UC-07.
-3. DNSSEC is on and `pending` until Cloudflare Registrar publishes the DS record. Confirm it reads `active`.
+1. Production runs the Worker, deployed by hand from `cloudflare-rewrite`. The CEO connects Workers Builds in the dashboard; then merge PR 66.
+2. The OVH box still exists with `skies-api` and `dagster-daemon` stopped and enabled. A reboot restarts them, and Dagster would redeploy the old analytics Worker over `/analytics`. Each clean-up step needs the CEO's yes: a final `pg_dump`, then delete the Workers `dying-skies-web` and `dying-skies-analytics`, the tunnel, `api.dyingskies.com`, `dagster.dyingskies.com`, the Access app, and the `SKIES_SSH_KEY` secret; wipe the Preview database's copied rows; cancel the box at OVH; delete the untracked `infra/` leftovers.
+3. React stays at 19.2 (#12, #20 open): 19.3 fails UC-05 and UC-07.
+4. DNSSEC is on and `pending` until Cloudflare Registrar publishes the DS record. Confirm it reads `active`.
 
 ## CEO preferences
 
