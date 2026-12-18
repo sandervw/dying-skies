@@ -91,6 +91,12 @@
       "modulationIndex": 8,
       "envelope": {
         "attack": 0.002
+      },
+      "modulationEnvelope": {
+        "attack": 0.002,
+        "decay": 0.4,
+        "sustain": 0.1,
+        "release": 0.6
       }
     },
     "register": 4,
@@ -102,6 +108,14 @@
       "rolloff": -12
     },
     "effects": [
+      [
+        "Filter",
+        {
+          "type": "highshelf",
+          "frequency": 2500,
+          "gain": -9
+        }
+      ],
       [
         "Chorus",
         {
@@ -119,7 +133,8 @@
           "wet": 0.3
         }
       ]
-    ]
+    ],
+    "maxRegister": 5
   },
   "lead": {
     "synth": "MonoSynth",

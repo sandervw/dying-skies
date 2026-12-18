@@ -132,7 +132,8 @@
           "wet": 0.25
         }
       ]
-    ]
+    ],
+    "maxRegister": 4
   },
   "lead": {
     "synth": "MonoSynth",
@@ -151,13 +152,14 @@
         "decay": 0.5,
         "sustain": 0.7,
         "release": 0.8,
-        "octaves": 1.5
+        "octaves": 1.5,
+        "baseFrequency": 600
       },
       "portamento": 0.05
     },
     "register": 4,
     "hold": 4,
-    "gain": 0.55,
+    "gain": 0.2,
     "filter": {
       "type": "lowpass",
       "frequency": 2800,
@@ -188,7 +190,8 @@
           "wet": 0.35
         }
       ]
-    ]
+    ],
+    "maxRegister": 5
   },
   "accent": {
     "synth": "FMSynth",
@@ -206,18 +209,32 @@
         "type": "triangle"
       },
       "harmonicity": 2.76,
-      "modulationIndex": 3.5
+      "modulationIndex": 3.5,
+      "modulationEnvelope": {
+        "attack": 0.002,
+        "decay": 0.4,
+        "sustain": 0.1,
+        "release": 0.6
+      }
     },
     "register": 4,
     "hold": 4,
     "gain": 0.6,
     "filter": {
       "type": "bandpass",
-      "frequency": 2400,
+      "frequency": 1200,
       "rolloff": -12,
-      "Q": 2.5
+      "Q": 1.2
     },
     "effects": [
+      [
+        "Filter",
+        {
+          "type": "highshelf",
+          "frequency": 2500,
+          "gain": -9
+        }
+      ],
       [
         "FeedbackDelay",
         {
@@ -234,6 +251,7 @@
           "wet": 0.25
         }
       ]
-    ]
+    ],
+    "maxRegister": 5
   }
 }
