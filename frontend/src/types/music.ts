@@ -7,6 +7,7 @@ interface InstrumentSpec {
   readonly options: object;
   readonly polyphony?: number;
   readonly register?: number;
+  readonly maxRegister?: number; // highest octave any preset may lift it to
   readonly hold: number;
   readonly gain: number;
   readonly filter?: object;

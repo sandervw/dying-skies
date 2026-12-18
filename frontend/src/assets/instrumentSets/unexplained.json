@@ -113,12 +113,12 @@
     },
     "register": 5,
     "hold": 2,
-    "gain": 0.6,
+    "gain": 0.42,
     "filter": {
       "type": "lowpass",
-      "frequency": 3500,
+      "frequency": 2000,
       "rolloff": -12,
-      "Q": 3
+      "Q": 1
     },
     "effects": [
       [
@@ -136,7 +136,8 @@
           "wet": 0.35
         }
       ]
-    ]
+    ],
+    "maxRegister": 5
   },
   "accent": {
     "synth": "Synth",
@@ -154,12 +155,12 @@
     },
     "register": 4,
     "hold": 4,
-    "gain": 0.3,
+    "gain": 0.22,
     "filter": {
       "type": "highpass",
-      "frequency": 1200,
+      "frequency": 800,
       "rolloff": -12,
-      "Q": 4
+      "Q": 0.8
     },
     "effects": [
       [
@@ -177,7 +178,8 @@
           "wet": 0.3
         }
       ]
-    ]
+    ],
+    "maxRegister": 5
   },
   "counter": {
     "synth": "FMSynth",
@@ -223,6 +225,7 @@
           "wet": 0.4
         }
       ]
-    ]
+    ],
+    "maxRegister": 5
   }
 }

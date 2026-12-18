@@ -88,18 +88,18 @@
         "type": "triangle"
       },
       "harmonicity": 3.5,
-      "modulationIndex": 8,
+      "modulationIndex": 3,
       "envelope": {
         "attack": 0.002
       }
     },
     "register": 4,
     "hold": 2,
-    "gain": 0.35,
+    "gain": 0.18,
     "filter": {
       "type": "lowpass",
       "frequency": 1800,
-      "rolloff": -12
+      "rolloff": -24
     },
     "effects": [
       [
@@ -119,7 +119,8 @@
           "wet": 0.3
         }
       ]
-    ]
+    ],
+    "maxRegister": 5
   },
   "lead": {
     "synth": "MonoSynth",

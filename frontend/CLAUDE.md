@@ -25,4 +25,4 @@ Soft-wrap paragraphs (one physical line each). No em-dashes.
 ## Music
 **Assume the user has ZERO MUSIC KNOWLEDGE**; you must explain music in laymans terms.
 
-**THE INSTRUMENTS MUST NEVER BE ADJUSTED WITHOUT EXPLICIT INSTRUCTIONS.** The sets in `src/assets/instrumentSets/` are raw sound sources; sound fixes go in `src/services/musicService.ts`.
+**THE INSTRUMENTS MUST NEVER BE ADJUSTED WITHOUT EXPLICIT INSTRUCTIONS.** The sets in `src/assets/instrumentSets/` are the sound sources; an instrument's `maxRegister` caps how high a Preset lifts it. Check every change in the Sound Lab (`lab.html`). Once the CEO signs a change off by ear, copy the sets into `src/labs/signedOff/`.

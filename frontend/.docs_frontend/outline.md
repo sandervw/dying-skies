@@ -9,7 +9,7 @@ Vite + React single-page app rendering procedural skies on a Canvas 2D layer.
 - `services/`: `skyService`, `starService`, `paletteService`, `randomService` (pure seed-derived generators); `musicService` (score building and playback through `webmusic-engine`); `starApiService`, `authService` (backend calls); `routeService`, `iconService`, `manualEntryGuards`.
 - `utils/`: `instrumentSets`, `modes`, `presets` (the music catalogs).
 - `types/`: `sky`, `star`, `palette`, `auth`, `music`.
-- `labs/`: `SoundLab` (measures each instrument per Preset) and `PaletteLab`, developer pages served from `lab.html`.
+- `labs/`: `SoundLab` (measures each instrument per Preset against the sets in `labs/signedOff/`) and `PaletteLab`, developer pages served from `lab.html`.
 - `App.tsx`, `main.tsx`: app shell and mount.
 
 ## Rendering

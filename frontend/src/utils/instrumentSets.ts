@@ -1,4 +1,4 @@
-/** Sets load from assets/instrumentSets; NEVER ADJUST INSTRUMENTS, fix sound in musicService. */
+/** Sets load from assets/instrumentSets; change them only on explicit instruction. */
 
 import type { InstrumentSpec, Role } from "../types/music";
 

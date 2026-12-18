@@ -90,7 +90,8 @@
           "wet": 0.55
         }
       ]
-    ]
+    ],
+    "maxRegister": 4
   },
   "lead": {
     "synth": "MonoSynth",
@@ -193,10 +194,10 @@
         "type": "sine"
       },
       "modulation": {
-        "type": "sawtooth"
+        "type": "triangle"
       },
       "harmonicity": 3.01,
-      "modulationIndex": 8.0,
+      "modulationIndex": 3,
       "envelope": {
         "attack": 0.8,
         "decay": 1.5,
@@ -206,10 +207,10 @@
     },
     "register": 5,
     "hold": 4,
-    "gain": 0.3,
+    "gain": 0.18,
     "filter": {
       "type": "highpass",
-      "frequency": 1500,
+      "frequency": 600,
       "rolloff": -12,
       "Q": 1.0
     },
@@ -229,6 +230,7 @@
           "wet": 0.6
         }
       ]
-    ]
+    ],
+    "maxRegister": 5
   }
 }

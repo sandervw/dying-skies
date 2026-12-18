@@ -109,7 +109,7 @@
         "type": "sine"
       },
       "harmonicity": 2,
-      "modulationIndex": 6.5,
+      "modulationIndex": 3,
       "envelope": {
         "attack": 0.005,
         "decay": 0.45,
@@ -119,7 +119,7 @@
     },
     "register": 5,
     "hold": 2,
-    "gain": 0.4,
+    "gain": 0.32,
     "filter": {
       "type": "lowpass",
       "frequency": 2400,
@@ -142,7 +142,8 @@
           "wet": 0.4
         }
       ]
-    ]
+    ],
+    "maxRegister": 5
   },
   "lead": {
     "synth": "MonoSynth",

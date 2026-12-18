@@ -108,19 +108,21 @@ const notePitch = (register: number, offsets: readonly number[], step: number): 
 // one instrument set as the catalog holds it.
 type InstrumentSet = (typeof INSTRUMENT_SETS)[string];
 
-/** the octave a role plays in under a preset. */
-const voiceRegister = (spec: InstrumentSpec, preset: Preset): number =>
-  Math.min(MAX_REGISTER, Math.max(MIN_REGISTER, (spec.register ?? 2) + preset.registerShift));
+/** the octave a role plays in under a preset, within its ceiling. */
+const voiceRegister = (spec: InstrumentSpec, preset: Preset): number => {
+  const ceiling = Math.min(spec.maxRegister ?? MAX_REGISTER, MAX_REGISTER);
+  return Math.min(ceiling, Math.max(MIN_REGISTER, (spec.register ?? 2) + preset.registerShift));
+};
 
 /** an engine for one set under a preset's tempo and reverb. */
-const createSkyEngine = async (set: InstrumentSet, preset: Preset): Promise<Engine> => {
+const createSkyEngine = async (set: InstrumentSet, preset: Preset, context: AudioContext): Promise<Engine> => {
   // the engine downloads on first play
   const { createEngine, toneSetToPatch } = await import("webmusic-engine");
   const { patch, roles } = toneSetToPatch(set, {
     reverbSend: preset.reverbWet,
     roomSize: Math.min(0.85, preset.reverbDecay / 14),
   });
-  const engine = await createEngine({ patch, roles, context: audioContext });
+  const engine = await createEngine({ patch, roles, context });
   engine.transport.bpm = preset.tempo;
   return engine;
 };
@@ -169,7 +171,7 @@ const playLoop = async (
     return { role, spec, register: voiceRegister(spec, preset), events, density: preset.density[role] };
   });
 
-  const engine = await createSkyEngine(set, preset);
+  const engine = await createSkyEngine(set, preset, audioContext);
   const voices = score.map((voice) => ({ ...voice, instrument: engine.instrument(voice.role) }));
 
   // each repeat: slip a fraction, then trigger from the passed time
