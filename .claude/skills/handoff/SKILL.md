@@ -12,6 +12,7 @@ Current state and next work. Rewrite when stale; never log history.
 - **The app** is one Cloudflare Worker, `dying-skies`, with D1: falling from sky to sky, accounts, saving, the Gallery, destroying, the Counter, music, and the analytics page at `/analytics/`.
 - **Hosting:** `backend/src/` is the Worker's code; the frontend and the analytics page are its static assets. Workers Builds deploys `main` to production and every other branch to a Preview on the `dying-skies-preview` database.
 - **Checks:** `main` requires the `checks` job. The black-box suite, one Playwright test per use case, runs at desktop and phone widths: locally with `npm run test:e2e`, and in CI as the `e2e` job, split across four runners with `--shard`. A run stops after 90 seconds.
+- **Sound Lab** (`lab.html` on `npm run dev`) measures every instrument per Preset against `frontend/src/labs/signedOff/`.
 - **Schema changes** are numbered files in `migrations/`, applied with `wrangler d1 migrations apply` as `.docs/deploy.md` describes.
 
 ## Next
@@ -20,6 +21,7 @@ Current state and next work. Rewrite when stale; never log history.
 2. The untracked `infra/`, `backend/.env`, `analytics/.env`, and `frontend/.env*` leftovers on the CEO's PC hold secrets for the retired box; delete them on the CEO's yes.
 3. React stays at 19.2 (#70 open): 19.3 fails UC-05 and UC-07.
 4. DNSSEC is on and `pending` until Cloudflare Registrar publishes the DS record. Confirm it reads `active`.
+5. Engine requests for the CEO to pass to the `webmusic-engine` repo: a `damping` option on FeedbackDelay and PingPongDelay; dispose freeing an engine's worklet on a suspended shared context.
 
 ## CEO preferences
 
@@ -52,4 +54,5 @@ Current state and next work. Rewrite when stale; never log history.
 - Python's `write_text` on Windows writes CRLF; pass `newline="\n"` or use Edit.
 - `.docs/personal-notes.md` is the CEO's own file.
 - Read Cloudflare Web Analytics and bot settings through the Cloudflare connector.
+- Vite's watcher can miss files written by a script; `touch` them before reloading the lab.
 - `npm run dev` on Windows leaves `workerd.exe` running. Stop the one you started after use.

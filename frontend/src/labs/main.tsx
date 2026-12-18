@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { MusicLab } from "./MusicLab";
+import { SoundLab } from "./SoundLab";
 
 const container = document.getElementById("root");
 
@@ -10,6 +10,6 @@ if (container === null) {
 
 createRoot(container).render(
   <StrictMode>
-    <MusicLab />
+    <SoundLab />
   </StrictMode>,
 );
