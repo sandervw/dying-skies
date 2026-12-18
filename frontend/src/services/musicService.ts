@@ -108,7 +108,24 @@ const notePitch = (register: number, offsets: readonly number[], step: number): 
 // one instrument set as the catalog holds it.
 type InstrumentSet = (typeof INSTRUMENT_SETS)[string];
 
-/** one role's sound, octave, density, locked score, and instrument. */
+/** the octave a role plays in under a preset. */
+const voiceRegister = (spec: InstrumentSpec, preset: Preset): number =>
+  Math.min(MAX_REGISTER, Math.max(MIN_REGISTER, (spec.register ?? 2) + preset.registerShift));
+
+/** an engine for one set under a preset's tempo and reverb. */
+const createSkyEngine = async (set: InstrumentSet, preset: Preset): Promise<Engine> => {
+  // the engine downloads on first play
+  const { createEngine, toneSetToPatch } = await import("webmusic-engine");
+  const { patch, roles } = toneSetToPatch(set, {
+    reverbSend: preset.reverbWet,
+    roomSize: Math.min(0.85, preset.reverbDecay / 14),
+  });
+  const engine = await createEngine({ patch, roles, context: audioContext });
+  engine.transport.bpm = preset.tempo;
+  return engine;
+};
+
+// one role's sound, octave, density, locked score, and instrument.
 interface Voice {
   readonly role: Role;
   readonly spec: InstrumentSpec;
@@ -116,12 +133,6 @@ interface Voice {
   readonly density: number;
   readonly events: [number, number, number][];
   readonly instrument: Instrument;
-}
-
-/** a looping engine and the live voices it plays. */
-interface Loop {
-  readonly engine: Engine;
-  readonly voices: readonly Voice[];
 }
 
 // trigger one voice's notes for this loop, timed off the passed time.
@@ -142,33 +153,24 @@ const buildPart = (
   }
 };
 
-/** loop a set, preset, and mode; dispose the engine to stop. */
+// loop a set, preset, and mode; dispose the engine to stop.
 const playLoop = async (
   set: InstrumentSet,
   preset: Preset,
   offsets: readonly number[],
-  context: AudioContext,
-): Promise<Loop> => {
+): Promise<Engine> => {
   const roles = [...preset.instruments];
   const steps = offsets.length + 1;
 
   // locked score: built once, a fraction of notes slips each repeat
   const score = roles.map((role) => {
     const spec = set[role];
-    const register = Math.min(MAX_REGISTER, Math.max(MIN_REGISTER, (spec.register ?? 2) + preset.registerShift));
     const events = buildScore(preset.density[role], steps, spec.hold, LOOP_BARS);
-    return { role, spec, register, events, density: preset.density[role] };
+    return { role, spec, register: voiceRegister(spec, preset), events, density: preset.density[role] };
   });
 
-  // the engine downloads on first play
-  const { createEngine, toneSetToPatch } = await import("webmusic-engine");
-  const { patch, roles: mixRoles } = toneSetToPatch(set, {
-    reverbSend: preset.reverbWet,
-    roomSize: Math.min(0.85, preset.reverbDecay / 14),
-  });
-  const engine = await createEngine({ patch, roles: mixRoles, context });
+  const engine = await createSkyEngine(set, preset);
   const voices = score.map((voice) => ({ ...voice, instrument: engine.instrument(voice.role) }));
-  engine.transport.bpm = preset.tempo;
 
   // each repeat: slip a fraction, then trigger from the passed time
   let first = true;
@@ -178,7 +180,7 @@ const playLoop = async (
     for (const voice of voices) buildPart(voice, offsets, preset.tempo, time);
   }, `${LOOP_BARS}m`, 0);
   engine.transport.start();
-  return { engine, voices };
+  return engine;
 };
 
 /** play this sky on a looping engine; dispose the engine to stop. */
@@ -188,8 +190,7 @@ const playSky = async (seed: Seed): Promise<Engine> => {
   const set = INSTRUMENT_SETS[pickSet(seed)];
   const preset = PRESETS[pick(random, PRESET_NAMES)];
   const mode = MODES[pick(random, MODE_NAMES)].offsets;
-  const loop = await playLoop(set, preset, mode, audioContext);
-  return loop.engine;
+  return playLoop(set, preset, mode);
 };
 
 /** name the instrument-set, mode, and preset a seed plays. */
@@ -202,12 +203,12 @@ const describeSky = (seed: Seed): { set: string; mode: string; preset: string; }
   return { set: INSTRUMENT_SET_DISPLAY_NAMES[set], mode: MODES[mode].displayName, preset: PRESETS[preset].displayName };
 };
 
-export type { Voice };
+export type { InstrumentSet };
 export {
-  LOOP_BARS,
-  notePitch,
+  createSkyEngine,
   describeSky,
+  notePitch,
   phoneAudio,
-  playLoop,
   playSky,
+  voiceRegister,
 };
