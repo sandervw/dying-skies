@@ -18,7 +18,7 @@ Current state and next work. Rewrite when stale; never log history.
 
 1. The OVH box still exists with its services disabled. The CEO cancels it at OVH. Its last Postgres dump is `dying-skies-final-2026-12-18.pgdump` in the private R2 bucket `dying-skies-backup`.
 2. The untracked `infra/`, `backend/.env`, `analytics/.env`, and `frontend/.env*` leftovers on the CEO's PC hold secrets for the retired box; delete them on the CEO's yes.
-3. React stays at 19.2 (#12, #20 open): 19.3 fails UC-05 and UC-07.
+3. React stays at 19.2 (#70 open): 19.3 fails UC-05 and UC-07.
 4. DNSSEC is on and `pending` until Cloudflare Registrar publishes the DS record. Confirm it reads `active`.
 
 ## CEO preferences
