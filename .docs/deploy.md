@@ -1,33 +1,61 @@
-# Deploy: GitHub Actions
+# Deploys
 
-`main` takes changes only through pull requests whose `checks` job passed. `ci.yml` runs that job on every pull request and on `main`: the simple-code checks, the frontend boundary check, the frontend type check and build, and the backend tests against a Postgres service.
+One Worker, `dying-skies`, built by Cloudflare Workers Builds. No GitHub Actions job holds Cloudflare credentials.
 
-Every push to `main` deploys the pieces it touched. Three path-filtered workflows in `.github/workflows/` each fire only when files in their folder change. `infra/` is never auto-deployed; run OpenTofu by hand.
+| Push to | Builds runs | Result |
+|---|---|---|
+| `main` | `npm run build`, then `npx wrangler deploy` | Production on `https://dyingskies.com` |
+| any other branch | `npm run build`, then `npx wrangler preview` | A Preview at `<branch>-dying-skies.<subdomain>.workers.dev`, posted on the PR |
 
-## How it works
+`main` takes changes only through pull requests whose `checks` job passed. `ci.yml` runs that job on every pull request and on `main`: the simple-code checks, the boundary check, the type check, the backend tests, and the build. Its `e2e` job runs the black-box suite.
 
-All three SSH to the box as `skies`, `git reset --hard origin/main` the shared `/code/skies` checkout, then do the piece's work. `wrangler` runs on the box, reading `CLOUDFLARE_API_TOKEN` from `/etc/skies/.env`.
+## Workers Builds settings
 
-- `frontend.yml` (`frontend/**`): `npm ci`, Vite build with `VITE_API_BASE_URL`, `wrangler deploy --var API_BASE_URL`, both set to `https://api.dyingskies.com`.
-- `backend.yml` (`backend/**`): `uv pip install` into the existing venv, restart `skies-api.service`.
-- `analytics.yml` (`analytics/**`): `dbt deps` and `dbt parse`, restart `dagster-daemon` and `dagster-webserver`, then build and deploy the Observable site.
+In the dashboard (Workers & Pages > `dying-skies` > Settings > Build):
 
-All three share the `box-deploy` concurrency group, so only one runs on the box at a time. With `queue: max`, up to 100 runs wait their turn.
+- **Git repository:** `sandervw/dying-skies`.
+- **Production branch:** `main`.
+- **Build command:** `npm run build`.
+- **Deploy command:** `npx wrangler deploy`.
+- **Preview command:** `npx wrangler preview`.
+- **Enable Preview Builds:** on.
+- **Root directory:** empty (the repository root).
 
-## Setup (one time)
+`wrangler deploy` and `wrangler preview` both read the config that `npm run build` generates.
 
-Add one GitHub repo secret, the private key that authenticates `skies@40.160.136.98`:
+## What `wrangler.jsonc` sets
 
-```bash
-gh secret set SKIES_SSH_KEY < ~/.ssh/dying-skies_rsa
+- **Production** (top level): Custom Domain `dyingskies.com`, `workers_dev: false`, the `dying-skies` D1, `APP_ENVIRONMENT=production`, and the two rate limits.
+- **Previews** (`previews` block): the `dying-skies-preview` D1, `APP_ENVIRONMENT=preview`, and their own rate limits. A new binding goes in both places.
+- **`preview_urls: true`** keeps workers.dev Preview URLs on. In production the Worker answers 404 unless the host is `dyingskies.com` or localhost.
+- A Preview marks every response `X-Robots-Tag: noindex`.
+- **Never** put `routes` in `previews`.
+
+## D1 migrations
+
+Apply migrations before the code that needs them deploys.
+
+**Preview database** (shared by all Previews). A second config names it:
+
+```sh
+npx wrangler d1 migrations apply dying-skies-preview --remote --config wrangler.preview-migrations.jsonc
 ```
 
-The box IP and deploy user are hardcoded in each workflow. Confirm `/etc/skies/.env` has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` filled.
+Keep `wrangler.preview-migrations.jsonc` in step with `previews.d1_databases`.
 
-## Manual run
+**Production database.** Needs the CEO's yes every time:
 
-Trigger any workflow by hand from the Actions tab (each has `workflow_dispatch`) or:
-
-```bash
-gh workflow run backend.yml
+```sh
+npx wrangler d1 migrations apply dying-skies --remote
 ```
+
+## Secrets
+
+The Worker has one secret, `SEED_HMAC_SECRET`. Production and Previews each hold their own value:
+
+```sh
+npx wrangler secret put SEED_HMAC_SECRET
+npx wrangler preview base-config secret put SEED_HMAC_SECRET
+```
+
+A new production value makes every Tag issued before it fail to verify.

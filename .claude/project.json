@@ -10,19 +10,14 @@
       ".claude/settings.json",
       ".claude/project.json",
       ".mcp.json",
-      "backend/app/",
-      "backend/requirements.txt",
-      "backend/Dockerfile",
-      "backend/docker-compose.yml",
-      "infra/",
+      "backend/src/",
+      "migrations/",
+      "wrangler.jsonc",
+      "wrangler.preview-migrations.jsonc",
+      "vite.config.ts",
+      "public/_headers",
       "frontend/src/services/authService.ts",
-      "frontend/src/services/starApiService.ts",
-      "frontend/vite.config.ts",
-      "frontend/wrangler.jsonc",
-      "analytics/dbt/profiles.yml",
-      "analytics/observable/db.js",
-      "analytics/observable/wrangler.jsonc",
-      "analytics/orchestration/alert.py"
+      "frontend/src/services/starApiService.ts"
     ]
   },
   "blackbox": {

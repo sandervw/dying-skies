@@ -9,16 +9,17 @@ Current state and next work. Rewrite when stale; never log history.
 
 ## State
 
-- **Production** (`dyingskies.com`) runs `main`: falling from sky to sky, accounts, saving, the Gallery, destroying, the Counter, music, and the analytics site at `/analytics/`.
-- **Hosting:** the frontend and the analytics site are Cloudflare Workers assets; `frontend/worker.ts` adds the security headers to frontend pages. The API, Postgres, and Dagster run on one OVH VPS, reached as `api.dyingskies.com` through a Cloudflare Tunnel.
+- **The app** is one Cloudflare Worker, `dying-skies`, with D1: falling from sky to sky, accounts, saving, the Gallery, destroying, the Counter, music, and the analytics page at `/analytics/`.
+- **Hosting:** `backend/src/` is the Worker's code; the frontend and the analytics page are its static assets. Workers Builds deploys `main` to production and every other branch to a Preview on the `dying-skies-preview` database.
 - **Checks:** `main` requires the `checks` job. The black-box suite, one Playwright test per use case, runs at desktop and phone widths: locally with `npm run test:e2e`, and in CI as the `e2e` job, split across four runners with `--shard`. A run stops after 90 seconds.
-- **Schema changes** run as idempotent blocks in `backend/app/db.py` at API startup. A `CASCADE` drop removes analytics staging views; the next Dagster run rebuilds them.
-- **Postgres roles:** the backend creates every role, schema, and grant. Dagster logs in as `dagster` and keeps its tables in the `dagster` schema.
+- **Schema changes** are numbered files in `migrations/`, applied with `wrangler d1 migrations apply` as `.docs/deploy.md` describes.
 
 ## Next
 
-1. React stays at 19.2 (#12, #20 open): 19.3 fails UC-05 and UC-07.
-2. DNSSEC is on and `pending` until Cloudflare Registrar publishes the DS record. Confirm it reads `active`.
+1. Production runs the Worker, deployed by hand from `cloudflare-rewrite`. The CEO connects Workers Builds in the dashboard; then merge PR 66.
+2. The OVH box still exists with `skies-api` and `dagster-daemon` stopped and enabled. A reboot restarts them, and Dagster would redeploy the old analytics Worker over `/analytics`. Each clean-up step needs the CEO's yes: a final `pg_dump`, then delete the Workers `dying-skies-web` and `dying-skies-analytics`, the tunnel, `api.dyingskies.com`, `dagster.dyingskies.com`, the Access app, and the `SKIES_SSH_KEY` secret; wipe the Preview database's copied rows; cancel the box at OVH; delete the untracked `infra/` leftovers.
+3. React stays at 19.2 (#12, #20 open): 19.3 fails UC-05 and UC-07.
+4. DNSSEC is on and `pending` until Cloudflare Registrar publishes the DS record. Confirm it reads `active`.
 
 ## CEO preferences
 
@@ -29,26 +30,26 @@ Current state and next work. Rewrite when stale; never log history.
 - Explain music in plain words.
 - Time-box agents to 15 to 30 minutes.
 - Docs state the current design only; no decision logs or history.
-- The user WILL NOT manage secrets, or the .env file. Do not ask or wait for them. Retrieve, read, and write all secrets and .env variables yourself.
+- The user WILL NOT manage secrets, or the `.dev.vars` file. Do not ask or wait for them. Retrieve, read, and write all secrets yourself.
 
 ## Gotchas
 
 - `gh pr merge` is blocked by `.claude/hooks/require_reviews.py` until each required review has a PASS comment on the PR.
 - `.claude/hooks/trim_docs.py` blocks the first commit of any changed Markdown; reread the named docs, then commit again.
 - Agent, skill, and hook changes need a session restart. An unquoted `: ` in an agent `description` breaks loading.
-- Every merge to `main` deploys each piece whose folder it touches, a piece's `CLAUDE.md` and docs included. Watch it with `gh run watch`.
+- Every merge to `main` deploys the Worker, docs-only merges included.
 - A change to a seeded generator changes every Saved Sky. Compare the production bundle or fixed-seed screenshots before and after.
-- A behaviour-neutral frontend change leaves `frontend/dist/assets/*.js` byte-identical apart from changed property names.
-- The backend tests need Postgres on `localhost:5432` (`docker compose up db` in `backend/`).
-- `npm run test:e2e` needs Docker running; it starts the API and the frontend itself and leaves test accounts in the local Postgres. Its 90 seconds include server start; when the API image needs building, run `docker compose up --build` in `backend/` first.
+- A behaviour-neutral frontend change leaves `dist/client/assets/*.js` byte-identical apart from changed property names.
+- `npm test` and `npm run dev` need `.dev.vars`; copy `.dev.vars.sample`.
+- `npm run test:e2e` migrates the local D1 and starts the dev server itself; it leaves test accounts in `.wrangler/state`.
 - `tests/e2e/harness.ts` gives each test its own client address; import `test` from it.
-- The frontend's `wrangler` comes from the root `node_modules` on the box, which no deploy reinstalls.
-- Root TypeScript is pinned for the linter; `frontend/` carries its own newer TypeScript for the build.
-- Start the frontend with `npm run dev`.
+- The local rate limit resets on the wall-clock minute; a test that must reach a limit allows for one reset.
+- `@cloudflare/vitest-plugin` runs an older workerd than production; `compatibility_date` stays at a date it supports.
+- `@cloudflare/vite-plugin` stays on version 1, which reads `wrangler.jsonc`.
+- In Git Bash, a value that starts with `/` in an environment variable or inline code becomes a Windows path.
 - A Save needs the Tag kept in memory since the Star was clicked; a reloaded Sky cannot be saved.
 - In a PR body, write `Closes` before each issue number.
 - Python's `write_text` on Windows writes CRLF; pass `newline="\n"` or use Edit.
 - `.docs/personal-notes.md` is the CEO's own file.
 - Read Cloudflare Web Analytics and bot settings through the Cloudflare connector.
-- Cloudflare's `fl2 early hints` and `nginx-ssl early hints` user agents log 504s; filter them out of error counts.
-- `wrangler dev` on Windows leaves `workerd.exe` running and `frontend/.wrangler/tmp` behind. Stop `workerd.exe` and delete the folder after use.
+- `npm run dev` on Windows leaves `workerd.exe` running. Stop the one you started after use.

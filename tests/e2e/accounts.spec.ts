@@ -19,7 +19,8 @@ import { ROOT_ADDRESS, button, fallIntoStar, readout } from "./sky-steps";
 const WARNING = "Write down your username and password. Forget them and they are lost forever.";
 const WRONG_LOGIN = "Wrong username or password.";
 const WRONG_PASSWORD = "wrong-password";
-const LOGIN_ATTEMPTS = 11;
+// The local limit resets on the minute; two windows cover it.
+const LOGIN_ATTEMPTS = 21;
 
 
 const typePart = async (page: Page, part: string, ruleText: string): Promise<void> => {
@@ -143,10 +144,11 @@ test("UC-20 Too many attempts", async ({ page }) => {
   await page.goto("/");
   await logIn(page, { username: freshUsername(), password: WRONG_PASSWORD });
   await expect(page.getByText(WRONG_LOGIN)).toBeVisible();
-  for (let attempt = 2; attempt <= LOGIN_ATTEMPTS; attempt += 1) {
+  const refusal = page.getByText("Something went wrong. Try again.");
+  for (let attempt = 2; attempt <= LOGIN_ATTEMPTS && !(await refusal.isVisible()); attempt += 1) {
     const answered = page.waitForResponse((response) => response.request().method() === "POST");
     await button(page, "enter").click();
     await answered;
   }
-  await expect(page.getByText("Something went wrong. Try again.")).toBeVisible();
+  await expect(refusal).toBeVisible();
 });

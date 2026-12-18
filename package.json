@@ -1,19 +1,45 @@
 {
+  "name": "dying-skies",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "npm --prefix frontend run dev -- --port 5173 --strictPort --open false",
-    "build": "npm --prefix frontend run build",
-    "typecheck": "npm --prefix frontend run typecheck",
+    "dev": "vite dev",
+    "build": "vite build && observable build --config analytics/observablehq.config.js",
+    "preview": "vite preview",
+    "typecheck": "wrangler types --check --env-interface CloudflareBindings --strict-vars=false && tsc -b",
+    "types": "wrangler types --env-interface CloudflareBindings --strict-vars=false",
     "check": "python .claude/skills/simple-code/scripts/check_code.py .",
-    "check:architecture": "depcruise frontend/src --config .dependency-cruiser.cjs",
+    "check:architecture": "depcruise frontend/src backend analytics/src --config .dependency-cruiser.cjs",
+    "db:migrate:local": "wrangler d1 migrations apply dying-skies --local",
+    "test": "vitest run",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts"
   },
+  "dependencies": {
+    "@fontsource/silkscreen": "5.3.0",
+    "@tanstack/react-query": "5.108.4",
+    "argon2id": "1.0.1",
+    "hono": "^4.13.16",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-router-dom": "7.18.7",
+    "webmusic-engine": "file:./frontend/vendor/webmusic-engine",
+    "zod": "4.6.7"
+  },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.65.0",
+    "@cloudflare/vitest-plugin": "1.4.10",
+    "@observablehq/framework": "^1.13.4",
     "@playwright/test": "1.65.2",
+    "@types/node": "^26.6.11",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@vitejs/plugin-react": "6.3.0",
     "dependency-cruiser": "18.9.0",
     "eslint": "^10.16.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
+    "vite": "8.3.8",
+    "vitest": "^4.1.12",
     "wrangler": "^4.170.0"
   }
 }

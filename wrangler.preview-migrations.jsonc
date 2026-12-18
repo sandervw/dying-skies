@@ -1,0 +1,13 @@
+// Only for D1 migrations on the shared Preview database.
+// Must match "previews.d1_databases" in wrangler.jsonc. See .docs/deploy.md.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "d1_databases": [
+    {
+      "binding": "PREVIEW_DATABASE",
+      "database_name": "dying-skies-preview",
+      "database_id": "865bcbe2-cfc0-4826-adc6-ae30017b2b8d",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

@@ -160,6 +160,13 @@ venv/
 crash.log
 crash.*.log
 
+# Wrangler: local secrets, local D1, build caches
+.dev.vars
+.dev.vars.*
+!.dev.vars.sample
+.wrangler/
+.observablehq/
+
 # Local agent state
 .claude/settings.local.json
 .claude/agent-memory-local/

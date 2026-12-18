@@ -7,7 +7,7 @@ export const SKY_ADDRESS = /\/sky\/[^/]+$/;
 /** The address pattern of the Root sky. */
 export const ROOT_ADDRESS = /\/$/;
 
-const STAR_PATH = "/stars/";
+const STAR_PATH = "/api/stars/";
 const STAR_ROUTES = `**${STAR_PATH}**`;
 const GRID_STEP = 16;
 const SEARCH_MILLISECONDS = 45_000;

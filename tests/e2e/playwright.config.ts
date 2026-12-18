@@ -2,9 +2,6 @@ import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = "http://localhost:5173";
 
-/** Address of the local API the frontend calls. */
-export const apiURL = "http://localhost:8000";
-
 /** Runs the use-case specs at desktop and phone widths. */
 export default defineConfig({
   testDir: ".",
@@ -24,20 +21,10 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
-  webServer: [
-    {
-      name: "api",
-      command: "docker compose --file ../../backend/docker-compose.yml up --build",
-      url: `${apiURL}/health`,
-      reuseExistingServer: true,
-      timeout: 300_000,
-    },
-    {
-      name: "frontend",
-      command: "npm run dev",
-      url: baseURL,
-      reuseExistingServer: true,
-      timeout: 120_000,
-    },
-  ],
+  webServer: {
+    command: "npm run db:migrate:local && npm run dev",
+    url: `${baseURL}/api/health`,
+    reuseExistingServer: true,
+    timeout: 120_000,
+  },
 });

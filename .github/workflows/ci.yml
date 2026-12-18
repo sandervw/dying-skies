@@ -17,20 +17,6 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    services: &postgres
-      postgres:
-        image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: dying_skies
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 2s
-          --health-timeout 3s
-          --health-retries 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -44,9 +30,9 @@ jobs:
 
       - name: Install dependencies
         run: |
-          python -m pip install ruff==0.17.6 -r backend/requirements.txt
+          python -m pip install ruff==0.17.6
           npm ci
-          npm --prefix frontend ci
+          cp .dev.vars.sample .dev.vars
 
       - name: Simple-code checks
         run: npm run check
@@ -54,14 +40,11 @@ jobs:
       - name: Architecture boundaries
         run: npm run check:architecture
 
-      - name: Frontend type check and build
+      - name: Type check, backend tests, and build
         run: |
           npm run typecheck
+          npm test
           npm run build
-
-      - name: Backend tests
-        working-directory: backend
-        run: python -m pytest
 
   # The black-box suite, split so each runner meets its 90-second limit.
   e2e:
@@ -71,15 +54,8 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
-    services: *postgres
-    env:
-      VITE_API_BASE_URL: http://localhost:8000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -87,24 +63,9 @@ jobs:
 
       - name: Install dependencies
         run: |
-          python -m pip install -r backend/requirements.txt
           npm ci
-          npm --prefix frontend ci
           npx playwright install --with-deps --only-shell chromium
-
-      # Started here so its startup stays outside the suite's time limit.
-      - name: Start the API
-        working-directory: backend
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dying_skies
-          FRONTEND_ORIGIN: http://localhost:5173
-          COOKIE_SECURE: "false"
-          # Each black-box test sends its own client address.
-          TRUSTED_PROXY_HOPS: "1"
-        run: |
-          export SEED_HMAC_SECRET="$(openssl rand -hex 32)"
-          nohup uvicorn app.main:app --port 8000 > "$RUNNER_TEMP/api.log" 2>&1 &
-          curl --silent --fail --retry 30 --retry-delay 1 --retry-connrefused http://localhost:8000/health
+          cp .dev.vars.sample .dev.vars
 
       - name: Black-box suite
         run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}

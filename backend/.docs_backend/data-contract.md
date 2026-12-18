@@ -1,26 +1,18 @@
-# Data contract: backend Postgres
+# Data contract: the D1 database
 
-Analytics reads the backend's Postgres tables directly as dbt sources. `backend/app/db.py` is the source of truth for the schema and the access grant.
+The backend owns one D1 database, bound to the Worker as `DATABASE`. `migrations/` is the source of truth for the schema. Nothing else reads the database; the analytics page gets its numbers through the API.
 
-## Source tables and columns
+## Tables and columns
 
-- `saved_stars`: one row per Sky ever Saved. `seed` (`BYTEA` primary key), `owner_id`, `saved_at` (`TIMESTAMPTZ`; NULL only on some Destroyed Skies), `destroyed_at` (`TIMESTAMPTZ`; NULL while the Sky is still Saved).
-- `sessions`: `counter` (`BIGINT NOT NULL DEFAULT 0`, the Session's Issuance count), `created_at`. Rows are never deleted. `SUM(counter)` is every Star ever Issued. `session_id` is not granted.
-- `users`: `id` (`UUID` primary key), `username` (`TEXT UNIQUE NOT NULL`), `created_at` (`TIMESTAMPTZ NOT NULL DEFAULT now()`). `password_hash` is not granted and no model names it.
+- `users`: `id` (`TEXT` primary key, a UUID), `username` (`TEXT UNIQUE NOT NULL`, 3 to 64 characters), `password_hash` (an argon2id hash in PHC format), `created_at`.
+- `sessions`: `session_id` (`TEXT` primary key), `counter` (`INTEGER NOT NULL DEFAULT 0`, the Session's Issuance count), `created_at`. Rows are never deleted. `SUM(counter)` is every Star ever Issued.
+- `logins`: `session_id` (primary key, references `sessions`), `user_id` (references `users`), `logged_in_at`. One row per logged-in Session.
+- `saved_stars`: one row per Sky ever Saved. `seed` (`BLOB` primary key, 32 bytes), `owner_id` (references `users`), `saved_at` (NULL only on some Destroyed Skies), `destroyed_at` (NULL while the Sky is still Saved).
 
-## Access
+## Encodings
 
-The backend defines a read-only role, `analytics_reader`, granted `SELECT` only, on exactly:
-
-- `sessions` columns `counter`, `created_at`
-- `saved_stars`
-- `users` columns `id`, `username`, `created_at`
-
-The backend also creates an `analytics` schema, where dbt materializes staging views and marts. dbt connects as `analytics_reader` and builds into that schema.
-
-## Dagster storage
-
-The backend creates the `dagster` login role, which owns the `dagster` schema and has no rights on the backend's tables. Dagster logs in as `dagster` and keeps its storage tables in that schema. Its password is `DAGSTER_DB_PASSWORD`.
+- A timestamp is UTC ISO 8601 text with six fraction digits, such as `2026-01-31T12:00:00.123456Z`.
+- Every table is `STRICT`.
 
 ## Counts
 

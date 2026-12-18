@@ -1,25 +1,24 @@
 # CLAUDE.md: Dying Skies / backend
 
-FastAPI + Postgres API.
+The API in the Cloudflare Worker, on D1.
 
 ## Stack
-- Python, FastAPI, uvicorn. Postgres via asyncpg. argon2id password hashing, slowapi rate limiting.
-- Issues HMAC-derived stars, verifies saves, tracks the save/destroy lifecycle, and exposes lifecycle stats and auth.
+- TypeScript, Hono, zod. D1 for storage. argon2id password hashing in WebAssembly, Cloudflare rate-limit bindings.
+- Issues HMAC-derived stars, verifies saves, tracks the save/destroy lifecycle, and exposes lifecycle stats and auth. Also serves the built app's pages.
 
 ## Layout
-- `app/main.py`: app entrypoint, lifespan, CORS, router wiring.
-- `app/routes/`: `stars.py`, `auth.py`, `stats.py`, `health.py`.
-- `app/`: domain modules `security.py`, `session.py`, `login.py`, `db.py`, `encoding.py`, `password_rules.py`, `rate_limit.py`, `errors.py`.
-- `tests/`: pytest suites with `conftest.py` env defaults.
+- `src/index.ts`: the Worker entrypoint, host rules, router wiring.
+- `src/routes/`: `stars.ts`, `auth.ts`, `stats.ts`.
+- `src/`: `seeds.ts`, `sessions.ts`, `logins.ts`, `request-guards.ts`, `pages.ts`, `hosts.ts`, `errors.ts`.
+- `src/core/`: pure code with no platform calls: `password-hash.ts`, `password-rules.ts`, `encoding.ts`, and the word lists.
+- `tests/`: vitest suites that run inside the Workers runtime against a local D1.
+- `../migrations/`: the D1 schema, one numbered file per change.
 
 ## Commands
-- Install: `pip install -r requirements.txt`
-- Run local: `uvicorn app.main:app --reload`
-- Test: `python -m pytest`, against a local Postgres (`docker compose up db`).
-- Config: copy `.env.sample` to `.env` and fill values; keys documented there.
+- Run local: `npm run db:migrate:local`, then `npm run dev`.
+- Test: `npm test`.
+- Config: copy `.dev.vars.sample` to `.dev.vars`.
 
 ## Contracts
 - Exposes the HTTP API in `.docs_backend/api-contract.md`.
-- Owns every Postgres role, schema, and grant: `analytics_reader`, `dagster`, `skies_admin`.
-- Analytics reads only the tables and columns in `.docs_backend/data-contract.md`.
-- Runs on the OVH VPS provisioned in `infra/`.
+- Owns the D1 database described in `.docs_backend/data-contract.md`.
