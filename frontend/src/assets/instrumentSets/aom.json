@@ -88,7 +88,7 @@
         "type": "triangle"
       },
       "harmonicity": 3.5,
-      "modulationIndex": 3,
+      "modulationIndex": 8,
       "envelope": {
         "attack": 0.002
       },
@@ -101,11 +101,11 @@
     },
     "register": 4,
     "hold": 2,
-    "gain": 0.18,
+    "gain": 0.35,
     "filter": {
       "type": "lowpass",
       "frequency": 1800,
-      "rolloff": -24
+      "rolloff": -12
     },
     "effects": [
       [

@@ -155,7 +155,7 @@
     },
     "register": 4,
     "hold": 4,
-    "gain": 0.22,
+    "gain": 0.3,
     "filter": {
       "type": "highpass",
       "frequency": 800,
@@ -186,8 +186,7 @@
           "wet": 0.3
         }
       ]
-    ],
-    "maxRegister": 5
+    ]
   },
   "counter": {
     "synth": "FMSynth",

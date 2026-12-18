@@ -102,10 +102,10 @@
     },
     "register": 5,
     "hold": 2,
-    "gain": 0.28,
+    "gain": 0.35,
     "filter": {
       "type": "lowpass",
-      "frequency": 2500,
+      "frequency": 5000,
       "rolloff": -12
     },
     "effects": [
@@ -125,8 +125,7 @@
           "wet": 0.4
         }
       ]
-    ],
-    "maxRegister": 5
+    ]
   },
   "lead": {
     "synth": "FMSynth",

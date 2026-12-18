@@ -219,7 +219,7 @@
     },
     "register": 4,
     "hold": 4,
-    "gain": 0.4,
+    "gain": 0.6,
     "filter": {
       "type": "bandpass",
       "frequency": 1200,

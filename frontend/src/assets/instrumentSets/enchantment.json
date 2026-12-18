@@ -194,10 +194,10 @@
         "type": "sine"
       },
       "modulation": {
-        "type": "triangle"
+        "type": "sawtooth"
       },
       "harmonicity": 3.01,
-      "modulationIndex": 3,
+      "modulationIndex": 8.0,
       "envelope": {
         "attack": 0.8,
         "decay": 1.5,
@@ -213,10 +213,10 @@
     },
     "register": 5,
     "hold": 4,
-    "gain": 0.18,
+    "gain": 0.3,
     "filter": {
       "type": "highpass",
-      "frequency": 600,
+      "frequency": 1500,
       "rolloff": -12,
       "Q": 1.0
     },
